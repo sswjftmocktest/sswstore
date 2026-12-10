@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>JFT &amp; SSW MODELS QUESTIONS</title>
+<script>window.onerror=function(m,s,l){var g=document.getElementById("g");if(g)g.innerHTML='<div class="msg" style="color:red;font-size:15px">ERROR: '+m+' (line '+l+')</div>';};</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,-apple-system,"Noto Sans","Noto Sans Bengali",sans-serif;background:#f4f4f6;color:#222}
@@ -89,7 +90,6 @@ a.c:active{transform:scale(.98)}
 const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTZoDsZdBwuzCT08DO2G2YoWyQoWaf63-24E6aKePSU-xJPfYfb8AZlXOO-mtdJRK3BRi_oQfUNotW5/pub?gid=0&single=true&output=csv";
 const WHATSAPP = "8801410530650";
 const PAY_NUMBER = "01618530650";
-const FORM_LINK = "https://docs.google.com/forms/d/e/1FAIpQLScoOS8vGPCK7mgwqQKWzTrMUj1Jo9D8itRFY-z5xtBkVAgUXg/viewform";
 
 const LANGS = [
  {k:"en",label:"🌐 English",loc:"en"},
@@ -147,80 +147,6 @@ const ORD = {
  lo:{buy:"ຂ້ອຍຢາກຊື້ {item}.",price:"ລາຄາ",ftr:"ຂ້ອຍຢາກທົດລອງ {item} ຟຣີ.",send:"ສົ່ງທາງ WhatsApp"},
  ja:{buy:"{item}を購入したいです。",price:"価格",ftr:"{item}の無料トライアルを希望します。",send:"WhatsAppで送信"}
 };
-let lang = "en", items = [], state = "load", cat = "";
-const L = () => LANGS.find(x => x.k === lang);
-const t = (key, lg) => { lg = lg || lang; return (T[lg] && T[lg][key]) || (ORD[lg] && ORD[lg][key]) || T.en[key] || ORD.en[key]; };
-const num = n => { try { return Number(n).toLocaleString(L().loc); } catch (e) { return String(n); } };
-const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-
-function parseCSV(s) {
-  const r = []; let row = [], c = "", q = false;
-  for (let i = 0; i < s.length; i++) {
-    const ch = s[i];
-    if (q) { if (ch === '"') { if (s[i+1] === '"') { c += '"'; i++; } else q = false; } else c += ch; }
-    else if (ch === '"') q = true;
-    else if (ch === ",") { row.push(c); c = ""; }
-    else if (ch === "\n" || ch === "\r") { if (ch === "\r" && s[i+1] === "\n") i++; row.push(c); r.push(row); row = []; c = ""; }
-    else c += ch;
-  }
-  if (c || row.length) { row.push(c); r.push(row); }
-  return r;
-}
-
-let errInfo = "";
-const PAL=[["#e0146b","#fff0f6"],["#2b59d6","#eaf1ff"],["#16a34a","#eafbee"],["#ff6d00","#fff3e8"],["#7b3fe4","#f3ecff"],["#0891b2","#e6f9fd"],["#c026d3","#fdeeff"],["#ca8a04","#fff8dc"]];
-const EMO=/^\p{Extended_Pictographic}\uFE0F?(\u200D\p{Extended_Pictographic}\uFE0F?)*/u;
-const emo=o=>{const e=(o.emoji||o.icon||"").trim();if(e)return e;const m=(o.category||"").trim().match(EMO);return m?m[0]:"📝";};
-const cname=o=>(o.category||"").trim().replace(EMO,"").trim()||"Other";
-
-function render(){
-  const g=document.getElementById("g"),cs=document.getElementById("cats");
-  if(state==="load"){cs.innerHTML="";g.innerHTML='<div class="msg">'+t("load")+"</div>";return;}
-  if(state==="err"){cs.innerHTML="";g.innerHTML='<div class="msg">'+t("err")+'</div><div class="msg" style="font-size:12px;opacity:.7">'+esc(errInfo)+"</div>";return;}
-  const keys=[...new Set(items.map(cname))],ce={};
-  items.forEach(o=>{const k=cname(o);if(!ce[k]||ce[k]==="📝")ce[k]=emo(o);});
-  cs.innerHTML='<button class="ch'+(cat?"":" on")+'" data-c="">🗂️ '+(lang==="bn"?"সব":"All")+"</button>"+keys.map((k,i)=>'<button class="ch'+(cat===k?" on":"")+'" data-c="'+esc(k)+'" style="--a:'+PAL[i%PAL.length][0]+'">'+ce[k]+" "+esc(k)+"</button>").join("");
-  const q=document.getElementById("q").value.trim().toLowerCase();
-  const list=items.filter(o=>(!cat||cname(o)===cat)&&(o.name+" "+o.category+" "+o.set_info).toLowerCase().includes(q));
-  if(!list.length){g.innerHTML='<div class="msg">'+t("none")+"</div>";return;}
-  g.innerHTML=list.map(o=>{
-    const price=parseFloat(o.price)||0,old=parseFloat(o.old_price)||0;
-    const free=price===0||/free|ফ্রি/i.test(o.price);
-    const disc=old>price&&price>0?Math.round((old-price)/old*100):0;
-    const badge=free?"🎁 "+t("free"):(o.badge||"🔥 "+t("pop"));
-    const meta=[o.set_info,o.validity?t("days").replace("{n}",num(o.validity)):""].filter(Boolean).join(" · ");
-    const idx=items.indexOf(o),p=PAL[keys.indexOf(cname(o))%PAL.length];
-    const attr=(free&&o.link)?'href="'+esc(o.link)+'" target="_blank"':'href="#" data-i="'+idx+'"';
-    const img=o.image?'<img src="'+esc(o.image)+'" alt="">':emo(o);
-    const ph=free?'<div class="p">'+t("free")+"</div>":'<div class="p">'+esc(money(price,lang))+(old>price?"<s>"+esc(money(old,lang))+"</s><i>-"+num(disc)+"%</i>":"")+"</div>";
-    return '<a class="c" style="--a:'+p[0]+';--b:'+p[1]+'" '+attr+'><div class="im"><span class="b">'+esc(badge)+"</span>"+img+'</div><div class="in"><div class="n">'+esc(o.name)+'</div><div class="st">★★★★★ <span>('+esc(px("appr"))+')</span></div>'+ph+'<div class="m">'+esc(meta)+'</div><div class="btn'+(free?" f":"")+'">'+(free?"🎁 "+t("trial"):"🛒 "+t("order"))+"</div></div></a>";
-  }).join("");
-}
-document.getElementById("cats").onclick=e=>{const b=e.target.closest("button");if(!b)return;cat=b.dataset.c;render();};
-
-function setLang(k) {
-  lang = k;
-  document.documentElement.lang = k;
-  document.body.dir = L().rtl ? "rtl" : "ltr";
-  document.getElementById("q").placeholder = t("ph");
-  document.getElementById("lb").textContent = "🌐 " + px("lang");
-  document.getElementById("ov").classList.remove("o");
-  render();
-}
-function openMenu() {
-  document.getElementById("bx").innerHTML = "<h3>🌐 " + esc(px("lang")) + "</h3>" +
-    LANGS.map(x => '<button class="' + (x.k === lang ? "a" : "") + '" data-k="' + x.k + '">' + x.label + "</button>").join("");
-  document.getElementById("ov").classList.add("o");
-}
-document.getElementById("lb").onclick = openMenu;
-document.getElementById("ov").onclick = e => {
-  const b = e.target.closest("button");
-  if (b && b.dataset.k) setLang(b.dataset.k);
-  else if (e.target.id === "ov") e.target.classList.remove("o");
-};
-document.getElementById("q").addEventListener("input", render);
-
-const BANK = [["Bank Name","UCB Bank"],["SWIFT Code","UCBLBDDH"],["Branch Name","Gausul Azam Avenue"],["Routing Number","245260450"],["District","Dhaka"],["Country","Bangladesh"],["Account Name","ZAKIR HOSSAIN"],["Account Number","1463 2010 0137 0711"]];
 const NEW = {
  en:["Select set","Total","Your name","WhatsApp number","TrxID / Transfer ref","Copy","Please fill all fields","Payment Method"],
  bn:["সেট বাছাই করুন","মোট","আপনার নাম","WhatsApp নম্বর","TrxID / ট্রান্সফার রেফারেন্স","কপি","সব ঘর পূরণ করুন","পেমেন্ট মেথড"],
@@ -239,7 +165,208 @@ const NEW = {
  lo:["ເລືອກຊຸດ","ລວມ","ຊື່ຂອງທ່ານ","ເລກ WhatsApp","TrxID / ເລກອ້າງອີງການໂອນ","ສຳເນົາ","ກະລຸນາຕື່ມຂໍ້ມູນໃຫ້ຄົບ","ວິທີຊຳລະເງິນ"],
  ja:["セットを選択","合計","お名前","WhatsApp番号","TrxID／送金参照番号","コピー","すべて入力してください","お支払い方法"]
 };
-const t2 = (i, lg) => (NEW[lg] || NEW.en)[i];
+const PX = {"en": {"only": "Bangladesh only · Send Money", "bank": "Bank", "all": "All country", "confirm": "Confirm payment", "trx": "Enter your Payment Transaction ID (TrxID)", "lab": ["Bank Name", "SWIFT Code", "Branch Name", "Routing Number", "District", "Country", "Account Name", "Account Number"], "cr": "Credit", "db": "Debit", "ot": "Other", "lang": "Language", "appr": "SSW Approved"}, "bn": {"only": "শুধু বাংলাদেশ · সেন্ড মানি", "bank": "ব্যাংক", "all": "সব দেশ", "confirm": "পেমেন্ট নিশ্চিত করুন", "trx": "আপনার পেমেন্ট ট্রানজ্যাকশন আইডি (TrxID) লিখুন", "lab": ["ব্যাংকের নাম", "সুইফট কোড", "শাখার নাম", "রাউটিং নম্বর", "জেলা", "দেশ", "অ্যাকাউন্টের নাম", "অ্যাকাউন্ট নম্বর"], "cr": "ক্রেডিট", "db": "ডেবিট", "ot": "অন্যান্য", "lang": "ভাষা", "appr": "SSW অনুমোদিত"}, "ne": {"only": "बंगलादेश मात्र · सेन्ड मनी", "bank": "बैंक", "all": "सबै देश", "confirm": "भुक्तानी पुष्टि गर्नुहोस्", "trx": "आफ्नो भुक्तानी ट्रान्जेक्सन आईडी (TrxID) लेख्नुहोस्", "lab": ["बैंकको नाम", "स्विफ्ट कोड", "शाखाको नाम", "रुटिङ नम्बर", "जिल्ला", "देश", "खाताको नाम", "खाता नम्बर"], "cr": "क्रेडिट", "db": "डेबिट", "ot": "अन्य", "lang": "भाषा", "appr": "SSW स्वीकृत"}, "hi": {"only": "केवल बांग्लादेश · सेंड मनी", "bank": "बैंक", "all": "सभी देश", "confirm": "भुगतान की पुष्टि करें", "trx": "अपनी पेमेंट ट्रांज़ैक्शन आईडी (TrxID) दर्ज करें", "lab": ["बैंक का नाम", "स्विफ्ट कोड", "शाखा का नाम", "रूटिंग नंबर", "ज़िला", "देश", "खाते का नाम", "खाता संख्या"], "cr": "क्रेडिट", "db": "डेबिट", "ot": "अन्य", "lang": "भाषा", "appr": "SSW अनुमोदित"}, "ur": {"only": "صرف بنگلہ دیش · سینڈ منی", "bank": "بینک", "all": "تمام ممالک", "confirm": "ادائیگی کی تصدیق کریں", "trx": "اپنی پیمنٹ ٹرانزیکشن آئی ڈی (TrxID) درج کریں", "lab": ["بینک کا نام", "سوئفٹ کوڈ", "برانچ کا نام", "روٹنگ نمبر", "ضلع", "ملک", "اکاؤنٹ کا نام", "اکاؤنٹ نمبر"], "cr": "کریڈٹ", "db": "ڈیبٹ", "ot": "دیگر", "lang": "زبان", "appr": "SSW منظور شدہ"}, "si": {"only": "බංග්ලාදේශය පමණි · සෙන්ඩ් මනී", "bank": "බැංකුව", "all": "සියලුම රටවල්", "confirm": "ගෙවීම තහවුරු කරන්න", "trx": "ඔබේ ගෙවීම් ගනුදෙනු හැඳුනුම්පත (TrxID) ඇතුළත් කරන්න", "lab": ["බැංකුවේ නම", "ස්විෆ්ට් කේතය", "ශාඛාවේ නම", "රවුටින් අංකය", "දිස්ත්‍රික්කය", "රට", "ගිණුමේ නම", "ගිණුම් අංකය"], "cr": "ණය", "db": "හර", "ot": "වෙනත්", "lang": "භාෂාව", "appr": "SSW අනුමත"}, "my": {"only": "ဘင်္ဂလားဒေ့ရှ်သာ · ငွေလွှဲ", "bank": "ဘဏ်", "all": "နိုင်ငံအားလုံး", "confirm": "ငွေပေးချေမှု အတည်ပြုပါ", "trx": "သင်၏ ငွေပေးချေမှု ငွေလွှဲအိုင်ဒီ (TrxID) ကို ရိုက်ထည့်ပါ", "lab": ["ဘဏ်အမည်", "SWIFT ကုဒ်", "ဘဏ်ခွဲအမည်", "Routing နံပါတ်", "ခရိုင်", "နိုင်ငံ", "အကောင့်အမည်", "အကောင့်နံပါတ်"], "cr": "ခရက်ဒစ်", "db": "ဒက်ဘစ်", "ot": "အခြား", "lang": "ဘာသာစကား", "appr": "SSW အတည်ပြုပြီး"}, "vi": {"only": "Chỉ Bangladesh · Chuyển tiền", "bank": "Ngân hàng", "all": "Mọi quốc gia", "confirm": "Xác nhận thanh toán", "trx": "Nhập mã giao dịch thanh toán (TrxID) của bạn", "lab": ["Tên ngân hàng", "Mã SWIFT", "Tên chi nhánh", "Mã định tuyến", "Quận/Huyện", "Quốc gia", "Tên tài khoản", "Số tài khoản"], "cr": "Tín dụng", "db": "Ghi nợ", "ot": "Khác", "lang": "Ngôn ngữ", "appr": "SSW đã duyệt"}, "id": {"only": "Hanya Bangladesh · Kirim Uang", "bank": "Bank", "all": "Semua negara", "confirm": "Konfirmasi pembayaran", "trx": "Masukkan ID Transaksi Pembayaran Anda (TrxID)", "lab": ["Nama Bank", "Kode SWIFT", "Nama Cabang", "Nomor Routing", "Distrik", "Negara", "Nama Akun", "Nomor Akun"], "cr": "Kredit", "db": "Debit", "ot": "Lainnya", "lang": "Bahasa", "appr": "Disetujui SSW"}, "fil": {"only": "Bangladesh lang · Send Money", "bank": "Bangko", "all": "Lahat ng bansa", "confirm": "Kumpirmahin ang bayad", "trx": "Ilagay ang iyong Payment Transaction ID (TrxID)", "lab": ["Pangalan ng Bangko", "SWIFT Code", "Pangalan ng Branch", "Routing Number", "Distrito", "Bansa", "Pangalan ng Account", "Account Number"], "cr": "Credit", "db": "Debit", "ot": "Iba pa", "lang": "Wika", "appr": "Aprubado ng SSW"}, "km": {"only": "បង់ក្លាដែសតែប៉ុណ្ណោះ · ផ្ញើលុយ", "bank": "ធនាគារ", "all": "គ្រប់ប្រទេស", "confirm": "បញ្ជាក់ការបង់ប្រាក់", "trx": "បញ្ចូលលេខសម្គាល់ប្រតិបត្តិការបង់ប្រាក់របស់អ្នក (TrxID)", "lab": ["ឈ្មោះធនាគារ", "កូដ SWIFT", "ឈ្មោះសាខា", "លេខ Routing", "ស្រុក", "ប្រទេស", "ឈ្មោះគណនី", "លេខគណនី"], "cr": "ឥណទាន", "db": "ឥណពន្ធ", "ot": "ផ្សេងៗ", "lang": "ភាសា", "appr": "អនុម័តដោយ SSW"}, "th": {"only": "เฉพาะบังกลาเทศ · โอนเงิน", "bank": "ธนาคาร", "all": "ทุกประเทศ", "confirm": "ยืนยันการชำระเงิน", "trx": "กรอกรหัสธุรกรรมการชำระเงินของคุณ (TrxID)", "lab": ["ชื่อธนาคาร", "รหัส SWIFT", "ชื่อสาขา", "หมายเลข Routing", "เขต/อำเภอ", "ประเทศ", "ชื่อบัญชี", "เลขที่บัญชี"], "cr": "เครดิต", "db": "เดบิต", "ot": "อื่น ๆ", "lang": "ภาษา", "appr": "SSW อนุมัติแล้ว"}, "mn": {"only": "Зөвхөн Бангладеш · Мөнгө илгээх", "bank": "Банк", "all": "Бүх улс", "confirm": "Төлбөрийг баталгаажуулах", "trx": "Төлбөрийн гүйлгээний ID (TrxID)-аа оруулна уу", "lab": ["Банкны нэр", "SWIFT код", "Салбарын нэр", "Routing дугаар", "Дүүрэг", "Улс", "Дансны нэр", "Дансны дугаар"], "cr": "Кредит", "db": "Дебит", "ot": "Бусад", "lang": "Хэл", "appr": "SSW батлагдсан"}, "uz": {"only": "Faqat Bangladesh · Pul yuborish", "bank": "Bank", "all": "Barcha mamlakatlar", "confirm": "To'lovni tasdiqlash", "trx": "To'lov tranzaksiya ID raqamini (TrxID) kiriting", "lab": ["Bank nomi", "SWIFT kodi", "Filial nomi", "Routing raqami", "Tuman", "Mamlakat", "Hisob egasi nomi", "Hisob raqami"], "cr": "Kredit", "db": "Debet", "ot": "Boshqa", "lang": "Til", "appr": "SSW tasdiqlangan"}, "lo": {"only": "ສະເພາະບັງກລາເທດ · ສົ່ງເງິນ", "bank": "ທະນາຄານ", "all": "ທຸກປະເທດ", "confirm": "ຢືນຢັນການຊຳລະເງິນ", "trx": "ປ້ອນລະຫັດທຸລະກຳການຊຳລະເງິນຂອງທ່ານ (TrxID)", "lab": ["ຊື່ທະນາຄານ", "ລະຫັດ SWIFT", "ຊື່ສາຂາ", "ເລກ Routing", "ເມືອງ", "ປະເທດ", "ຊື່ບັນຊີ", "ເລກບັນຊີ"], "cr": "ເຄຣດິດ", "db": "ເດບິດ", "ot": "ອື່ນໆ", "lang": "ພາສາ", "appr": "SSW ອະນຸມັດແລ້ວ"}, "ja": {"only": "バングラデシュ国内のみ · 送金", "bank": "銀行", "all": "全ての国", "confirm": "支払いを確認", "trx": "お支払いの取引ID（TrxID）を入力", "lab": ["銀行名", "SWIFTコード", "支店名", "ルーティング番号", "地区", "国", "口座名義", "口座番号"], "cr": "クレジット", "db": "デビット", "ot": "その他", "lang": "言語", "appr": "SSW承認済み"}};
+const INFO = {"en": "Please provide the following information to complete the payment", "bn": "পেমেন্ট সম্পন্ন করতে অনুগ্রহ করে নিচের তথ্যগুলো দিন", "ne": "भुक्तानी पूरा गर्न कृपया तलका जानकारी उपलब्ध गराउनुहोस्", "hi": "भुगतान पूरा करने के लिए कृपया निम्नलिखित जानकारी दें", "ur": "ادائیگی مکمل کرنے کے لیے براہِ کرم درج ذیل معلومات فراہم کریں", "si": "ගෙවීම සම්පූර්ණ කිරීමට කරුණාකර පහත තොරතුරු ලබා දෙන්න", "my": "ငွေပေးချေမှု ပြီးမြောက်ရန် အောက်ပါအချက်အလက်များကို ထည့်သွင်းပေးပါ", "vi": "Vui lòng cung cấp các thông tin sau để hoàn tất thanh toán", "id": "Harap berikan informasi berikut untuk menyelesaikan pembayaran", "fil": "Pakibigay ang sumusunod na impormasyon upang makumpleto ang pagbabayad", "km": "សូមផ្តល់ព័ត៌មានដូចខាងក្រោម ដើម្បីបំពេញការបង់ប្រាក់", "th": "โปรดระบุข้อมูลต่อไปนี้เพื่อชำระเงินให้เสร็จสมบูรณ์", "mn": "Төлбөрийг дуусгахын тулд дараах мэдээллийг оруулна уу", "uz": "To'lovni yakunlash uchun quyidagi ma'lumotlarni kiriting", "lo": "ກະລຸນາໃຫ້ຂໍ້ມູນຕໍ່ໄປນີ້ເພື່ອຊຳລະເງິນໃຫ້ສຳເລັດ", "ja": "お支払いを完了するため、以下の情報をご入力ください"};
+const BDT_PER_USD = 122;
+const CUR = {en:["USD",1,2],bn:["BDT",122,0],ne:["NPR",140,0],hi:["INR",88,0],ur:["PKR",280,0],si:["LKR",300,0],my:["MMK",2100,0],vi:["VND",26000,0],id:["IDR",16500,0],fil:["PHP",58,0],km:["KHR",4020,0],th:["THB",33,0],mn:["MNT",3600,0],uz:["UZS",12000,0],lo:["LAK",21500,0],dz:["BTN",88,0],ja:["JPY",150,0]};
+const BANK = [["Bank Name","UCB Bank"],["SWIFT Code","UCBLBDDH"],["Branch Name","Gausul Azam Avenue"],["Routing Number","245260450"],["District","Dhaka"],["Country","Bangladesh"],["Account Name","ZAKIR HOSSAIN"],["Account Number","1463 2010 0137 0711"]];
+const PAL=[["#e0146b","#fff0f6"],["#2b59d6","#eaf1ff"],["#16a34a","#eafbee"],["#ff6d00","#fff3e8"],["#7b3fe4","#f3ecff"],["#0891b2","#e6f9fd"],["#c026d3","#fdeeff"],["#ca8a04","#fff8dc"]];
+
+let lang = "en", items = [], state = "load", cat = "", errInfo = "";
+let ord = null, ol = "en";
+
+const L = function(){ return LANGS.find(function(x){ return x.k === lang; }); };
+const t = function(key, lg){ lg = lg || lang; return (T[lg] && T[lg][key]) || (ORD[lg] && ORD[lg][key]) || T.en[key] || ORD.en[key]; };
+const t2 = function(i, lg){ return (NEW[lg] || NEW.en)[i]; };
+const px = function(k, lg){ return (PX[lg || lang] || PX.en)[k]; };
+const num = function(n){ try { return Number(n).toLocaleString(L().loc); } catch (e) { return String(n); } };
+const esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
+const money = function(bdt, lg){
+  var c = CUR[lg] || CUR.en, v = c[0] === "BDT" ? bdt : bdt / BDT_PER_USD * c[1];
+  var f = LANGS.find(function(x){ return x.k === lg; }) || {loc: "en"};
+  try { return new Intl.NumberFormat(f.loc, {style: "currency", currency: c[0], minimumFractionDigits: c[2], maximumFractionDigits: c[2]}).format(v); }
+  catch (er) { return c[0] + " " + v.toFixed(c[2]); }
+};
+const pr = function(o){ return parseFloat(o.price) || 0; };
+const isFree = function(o){ return pr(o) === 0 || /free|ফ্রি/i.test(o.price); };
+const cname = function(o){ return (o.category || "").replace(/^[^A-Za-z0-9\u0980-\u09FF]+/, "").trim() || "Other"; };
+const emo = function(o){
+  var e = (o.emoji || o.icon || "").trim(); if (e) return e;
+  var m = (o.category || "").trim().match(/^[^A-Za-z0-9\u0980-\u09FF\s]+/);
+  return m ? m[0] : "📝";
+};
+
+function parseCSV(s) {
+  var r = [], row = [], c = "", q = false;
+  for (var i = 0; i < s.length; i++) {
+    var ch = s[i];
+    if (q) { if (ch === '"') { if (s[i+1] === '"') { c += '"'; i++; } else q = false; } else c += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === ",") { row.push(c); c = ""; }
+    else if (ch === "\n" || ch === "\r") { if (ch === "\r" && s[i+1] === "\n") i++; row.push(c); r.push(row); row = []; c = ""; }
+    else c += ch;
+  }
+  if (c || row.length) { row.push(c); r.push(row); }
+  return r;
+}
+
+function render(){
+  var g = document.getElementById("g"), cs = document.getElementById("cats");
+  if (state === "load") { cs.innerHTML = ""; g.innerHTML = '<div class="msg">' + t("load") + "</div>"; return; }
+  if (state === "err") { cs.innerHTML = ""; g.innerHTML = '<div class="msg">' + t("err") + '</div><div class="msg" style="font-size:12px;opacity:.7">' + esc(errInfo) + "</div>"; return; }
+  var keys = [], ce = {};
+  items.forEach(function(o){ var k = cname(o); if (keys.indexOf(k) < 0) keys.push(k); if (!ce[k] || ce[k] === "📝") ce[k] = emo(o); });
+  cs.innerHTML = '<button class="ch' + (cat ? "" : " on") + '" data-c="">🗂️ ' + (lang === "bn" ? "সব" : "All") + "</button>" +
+    keys.map(function(k, i){ return '<button class="ch' + (cat === k ? " on" : "") + '" data-c="' + esc(k) + '" style="--a:' + PAL[i % PAL.length][0] + '">' + ce[k] + " " + esc(k) + "</button>"; }).join("");
+  var q = document.getElementById("q").value.trim().toLowerCase();
+  var list = items.filter(function(o){ return (!cat || cname(o) === cat) && (o.name + " " + o.category + " " + o.set_info).toLowerCase().indexOf(q) >= 0; });
+  if (!list.length) { g.innerHTML = '<div class="msg">' + t("none") + "</div>"; return; }
+  g.innerHTML = list.map(function(o){
+    var price = pr(o), old = parseFloat(o.old_price) || 0, free = isFree(o);
+    var disc = old > price && price > 0 ? Math.round((old - price) / old * 100) : 0;
+    var badge = free ? "🎁 " + t("free") : (o.badge || "🔥 " + t("pop"));
+    var meta = [o.set_info, o.validity ? t("days").replace("{n}", num(o.validity)) : ""].filter(Boolean).join(" · ");
+    var idx = items.indexOf(o), p = PAL[keys.indexOf(cname(o)) % PAL.length];
+    var attr = (free && o.link) ? 'href="' + esc(o.link) + '" target="_blank"' : 'href="#" data-i="' + idx + '"';
+    var img = o.image ? '<img src="' + esc(o.image) + '" alt="">' : emo(o);
+    var ph = free ? '<div class="p">' + t("free") + "</div>" : '<div class="p">' + esc(money(price, lang)) + (old > price ? "<s>" + esc(money(old, lang)) + "</s><i>-" + num(disc) + "%</i>" : "") + "</div>";
+    return '<a class="c" style="--a:' + p[0] + ';--b:' + p[1] + '" ' + attr + '><div class="im"><span class="b">' + esc(badge) + "</span>" + img + '</div><div class="in"><div class="n">' + esc(o.name) + '</div><div class="st">★★★★★ <span>(' + esc(px("appr")) + ')</span></div>' + ph + '<div class="m">' + esc(meta) + '</div><div class="btn' + (free ? " f" : "") + '">' + (free ? "🎁 " + t("trial") : "🛒 " + t("order")) + "</div></div></a>";
+  }).join("");
+}
+document.getElementById("cats").onclick = function(e){ var b = e.target.closest("button"); if (!b) return; cat = b.dataset.c; render(); };
+
+function setLang(k) {
+  lang = k;
+  document.documentElement.lang = k;
+  document.body.dir = L().rtl ? "rtl" : "ltr";
+  document.getElementById("q").placeholder = t("ph");
+  document.getElementById("lb").textContent = "🌐 " + px("lang");
+  document.getElementById("ov").classList.remove("o");
+  render();
+}
+function openMenu() {
+  document.getElementById("bx").innerHTML = "<h3>🌐 " + esc(px("lang")) + "</h3>" +
+    LANGS.map(function(x){ return '<button class="' + (x.k === lang ? "a" : "") + '" data-k="' + x.k + '">' + x.label + "</button>"; }).join("");
+  document.getElementById("ov").classList.add("o");
+}
+document.getElementById("lb").onclick = openMenu;
+document.getElementById("ov").onclick = function(e){
+  var b = e.target.closest("button");
+  if (b && b.dataset.k) setLang(b.dataset.k);
+  else if (e.target.id === "ov") e.target.classList.remove("o");
+};
+document.getElementById("q").addEventListener("input", render);
+
 const LG_B = '<span class="lg" style="background:#e2136e">bKash</span>';
 const LG_N = '<span class="lg" style="background:#f6921e">Nagad</span>';
-const PX = {"en": {"only": "Bangladesh only · Send Money", "bank": "Bank", "all": "All country", "confirm": "Confir
+const VISA = '<span class="cl" style="color:#1a1f71;font-style:italic;font-weight:900">VISA</span>';
+const MC = '<span class="cl"><svg width="30" height="20" viewBox="0 0 30 20"><circle cx="10" cy="10" r="9" fill="#eb001b"/><circle cx="20" cy="10" r="9" fill="#f79e1b" fill-opacity=".9"/></svg></span>';
+const CARDS = VISA + MC;
+const cardsFull = function(lg){ return VISA + MC + '<span class="cl">💳 ' + esc(px("cr", lg)) + '</span><span class="cl">💳 ' + esc(px("db", lg)) + '</span><span class="cl">💳 ' + esc(px("ot", lg)) + '</span>'; };
+const cr = function(l, v, c, cls){ return '<div class="rw' + (cls || "") + '"><span>' + l + '</span><b>' + v + '</b>' + (c === "" ? "" : '<button class="cb2" data-c="' + c + '">' + esc(t2(5, ol)) + '</button>') + '</div>'; };
+const copyText = function(txt){
+  var fb = function(){ var a = document.createElement("textarea"); a.value = txt; a.style.cssText = "position:fixed;top:0;left:0;opacity:0"; document.body.appendChild(a); a.focus(); a.select(); try { document.execCommand("copy"); } catch (er) {} a.remove(); };
+  try { if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).catch(fb); else fb(); } catch (er) { fb(); }
+};
+
+function showOrder() {
+  var lg = ol, o = items[ord.sel], price = pr(o), free = isFree(o), bd = ord.pay === "bd";
+  var opts = ord.grp.map(function(i){ var x = items[i], p = pr(x);
+    return '<label class="op' + (i === ord.sel ? " on" : "") + '"><input type="radio" name="st" value="' + i + '"' + (i === ord.sel ? " checked" : "") + "><span>" +
+      esc(x.set_info || x.name) + (x.validity ? " · " + esc(t("days", lg).replace("{n}", x.validity)) : "") + "</span><b>" + (isFree(x) ? esc(t("free", lg)) : esc(money(p, lg))) + "</b></label>"; }).join("");
+  var pay = "";
+  if (!free) {
+    pay = '<div class="nm">' + esc(t2(7, lg)) + '</div><div class="tb"><button data-p="bd" class="' + (bd ? "on" : "") + '">' + LG_B + LG_N + '</button><button data-p="bk" class="' + (bd ? "" : "on") + '"><span>🏦 ' + esc(px("bank", lg)) + '</span><span class="chs">' + CARDS + '</span><span class="ac">' + esc(px("all", lg)) + "</span></button></div>";
+    if (bd) {
+      pay += '<div class="pb"><div style="margin-bottom:6px">🇧🇩 ' + esc(px("only", lg)) + "</div>" + cr("bKash / Nagad", PAY_NUMBER.replace(/^(\d{5})(\d+)$/, "$1 $2"), PAY_NUMBER) + cr(esc(t2(1, lg)), "৳" + price, "") + "</div>";
+    } else {
+      pay += '<div class="pb"><div class="ubt">UCB Bank</div><div style="margin-bottom:8px">' + cardsFull(lg) + '</div><div class="inf"><b>🌍 ' + esc(px("all", lg)) + "</b>" + esc(INFO[lg] || INFO.en) + "</div>" +
+        BANK.map(function(r, i){ return cr(esc(px("lab", lg)[i]), esc(r[1]), r[0] === "Account Number" ? r[1].replace(/ /g, "") : r[1], r[0] === "Account Number" ? " big" : ""); }).join("") +
+        cr(esc(t2(1, lg)), esc(money(price, lg)) + (lg === "bn" ? "" : " (৳" + price + ")"), "") + "</div>";
+    }
+  }
+  var rtl = LANGS.find(function(x){ return x.k === lg; }).rtl ? "rtl" : "ltr";
+  document.getElementById("bx2").innerHTML = '<div class="hd"><h3>🛒 ' + esc(t("order", lg)) + '</h3><button data-x="1">✕</button></div>' +
+    '<select id="ol">' + LANGS.map(function(x){ return '<option value="' + x.k + '"' + (x.k === lg ? " selected" : "") + ">" + x.label + "</option>"; }).join("") + "</select>" +
+    '<div dir="' + rtl + '"><div class="im">' + (o.image ? '<img src="' + esc(o.image) + '" alt="">' : emo(o)) + '</div><div class="nm">' + esc(o.name) + "</div>" +
+    '<div class="nm" style="font-size:13px;color:#888">' + esc(t2(0, lg)) + "</div>" + opts +
+    '<div class="tot"><span>' + esc(t2(1, lg)) + "</span><span>" + (free ? esc(t("free", lg)) : esc(money(price, lg))) + "</span></div>" + pay +
+    '<input type="text" id="fn" placeholder="' + esc(t2(2, lg)) + '" value="' + esc(ord.name) + '">' +
+    '<input type="tel" id="fp" placeholder="' + esc(t2(3, lg)) + '" value="' + esc(ord.phone) + '">' +
+    (free ? "" : '<input type="text" id="ft" placeholder="' + esc(px("trx", lg)) + '" value="' + esc(ord.trx) + '">') +
+    '</div><a class="go" id="go" href="#">💬 ' + esc(free ? t("send", lg) : px("confirm", lg)) + "</a>";
+}
+function sendOrder() {
+  var lg = ol, o = items[ord.sel], price = pr(o), free = isFree(o);
+  var bad = [["fn", ord.name], ["fp", ord.phone]].concat(free ? [] : [["ft", ord.trx]]).filter(function(x){ return !x[1].trim(); });
+  if (bad.length) { bad.forEach(function(x){ document.getElementById(x[0]).classList.add("er"); }); alert(t2(6, lg)); return; }
+  var item = o.name + (o.set_info ? " (" + o.set_info + ")" : "");
+  var msg = (free ? t("ftr", lg) : t("buy", lg)).replace("{item}", item) +
+    (free ? "" : "\n" + t("price", lg) + ": ৳" + price + "\nPayment: " + (ord.pay === "bd" ? "bKash / Nagad (" + PAY_NUMBER + ")" : "Bank Transfer (UCB Bank)")) +
+    "\n\n" + t2(2, lg) + ": " + ord.name + "\n" + t2(3, lg) + ": " + ord.phone + (free ? "" : "\nTrxID: " + ord.trx);
+  window.open("https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(msg), "_blank");
+}
+var bx2 = document.getElementById("bx2"), ov2 = document.getElementById("ov2");
+document.getElementById("g").addEventListener("click", function(e){
+  var a = e.target.closest("a[data-i]");
+  if (!a) return;
+  e.preventDefault();
+  var base = items[+a.dataset.i], key = (base.group || base.name).toLowerCase();
+  var grp = items.map(function(x, i){ return i; }).filter(function(i){ return (items[i].group || items[i].name).toLowerCase() === key; });
+  ord = {sel: +a.dataset.i, grp: grp, pay: "bd", name: "", phone: "", trx: ""}; ol = lang;
+  showOrder(); ov2.classList.add("o");
+});
+ov2.onclick = function(e){ if (e.target.id === "ov2") ov2.classList.remove("o"); };
+bx2.addEventListener("click", function(e){
+  var b = e.target.closest("button");
+  if (e.target.closest("#go")) { e.preventDefault(); sendOrder(); return; }
+  if (!b) return;
+  if (b.dataset.x) ov2.classList.remove("o");
+  else if (b.dataset.p) { ord.pay = b.dataset.p; showOrder(); }
+  else if (b.dataset.c) { copyText(b.dataset.c); var old = b.textContent; b.textContent = "✓"; setTimeout(function(){ b.textContent = old; }, 1500); }
+});
+bx2.addEventListener("change", function(e){
+  if (e.target.id === "ol") { ol = e.target.value; showOrder(); }
+  else if (e.target.name === "st") { ord.sel = +e.target.value; showOrder(); }
+});
+bx2.addEventListener("input", function(e){
+  var m = {fn: "name", fp: "phone", ft: "trx"}[e.target.id];
+  if (m) { ord[m] = e.target.value; e.target.classList.remove("er"); }
+});
+
+setLang("en");
+
+(function(){
+  var CK = "sswstore_cache_v2";
+  function applyCsv(txt){
+    var rows = parseCSV(txt).filter(function(r){ return r.some(function(x){ return x.trim(); }); });
+    var h = rows.shift().map(function(x){ return x.trim().toLowerCase(); });
+    items = rows.map(function(r){
+      var o = {}; h.forEach(function(k, i){ o[k] = (r[i] || "").trim(); });
+      o.name = o.name || o["set name"] || "";
+      o.category = o.category || "";
+      o.old_price = o.old_price || o["net price"] || "";
+      o.price = o.price || o["discount price"] || o["net price"] || "0";
+      o.set_info = o.set_info || o["question set"] || "";
+      o.validity = o.validity || o["day limit"] || "";
+      o.link = o.link || o["exam link"] || "";
+      o.show = o.show || o.status || "";
+      return o;
+    }).filter(function(o){ return o.name && !/^(hide|hidden|no|off|inactive|disabled|closed)$/i.test(o.show || ""); });
+    state = "ok"; render();
+  }
+  var hadCache = false;
+  try { var c = localStorage.getItem(CK); if (c) { applyCsv(c); hadCache = true; } } catch (er) {}
+  function loadCsv(u, ms){
+    var ac = new AbortController(), to = setTimeout(function(){ ac.abort(); }, ms);
+    return fetch(u, {signal: ac.signal}).then(function(r){ clearTimeout(to); if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+      .catch(function(er){ clearTimeout(to); throw er; });
+  }
+  loadCsv(SHEET_CSV_URL, 10000)
+    .catch(function(){ return loadCsv(SHEET_CSV_URL, 20000); })
+    .then(function(txt){ applyCsv(txt); try { localStorage.setItem(CK, txt); } catch (er) {} })
+    .catch(function(er){ if (!hadCache) { errInfo = String((er && er.message) || er); state = "err"; render(); } });
+})();
+</script>
+</body>
+</html>
