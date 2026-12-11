@@ -60,6 +60,9 @@ a.c:active{transform:scale(.98)}
 .tb button .chs .cl{margin:0}
 .tb button .ac{font-size:11px;font-weight:700;color:#666;text-align:center}
 .tb button.on .ac{color:#e0146b}
+.lgw{display:flex;align-items:center;justify-content:center;gap:6px}
+.lgi{height:34px;width:auto;max-width:80px;object-fit:contain;display:block;border-radius:4px}
+.ubi{height:60px;width:auto;max-width:100%;object-fit:contain;display:block;margin-bottom:10px}
 .pb{margin:0 16px 12px;background:#f6f6f8;border-radius:10px;padding:12px;font-size:14px}
 .rw{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #e6e6ea}
 .rw span{color:#666}.rw b{flex:1;text-align:right;word-break:break-all}
@@ -69,9 +72,7 @@ a.c:active{transform:scale(.98)}
 .cb2{flex:none;border:1px solid #ddd;background:#fff;border-radius:8px;padding:4px 9px;font-size:13px;font-weight:700;color:#e0146b;min-width:60px}
 #bx2 input[type=text],#bx2 input[type=tel]{display:block;width:calc(100% - 32px);margin:0 16px 10px;padding:12px;font-size:16px;border:1px solid #ddd;border-radius:10px}
 #bx2 input.er{border-color:#e11d48}
-.lg{display:inline-block;color:#fff;font-weight:800;font-style:italic;padding:3px 9px;border-radius:6px;font-size:14px}
 .cl{background:#fff;border:1px solid #ddd;border-radius:6px;padding:2px 7px;font-size:13px;font-weight:700;display:inline-flex;align-items:center;margin:0 4px 4px 0}
-.ubt{font-size:20px;font-weight:900;color:#d6001c;margin-bottom:10px}
 .pb .inf{margin:2px 0 8px;font-size:13px;line-height:1.4}
 .pb .inf b{display:block;font-size:14px;margin-bottom:2px}
 </style>
@@ -257,8 +258,9 @@ document.getElementById("ov").onclick = function(e){
 };
 document.getElementById("q").addEventListener("input", render);
 
-const LG_B = '<span class="lg" style="background:#e2136e">bKash</span>';
-const LG_N = '<span class="lg" style="background:#f6921e">Nagad</span>';
+const LG_B = '<img class="lgi" src="bkash.jpg" alt="bKash">';
+const LG_N = '<img class="lgi" src="nagad.png" alt="Nagad">';
+const LG_U = '<img class="ubi" src="ucb.jpg" alt="UCB Bank">';
 const VISA = '<span class="cl" style="color:#1a1f71;font-style:italic;font-weight:900">VISA</span>';
 const MC = '<span class="cl"><svg width="30" height="20" viewBox="0 0 30 20"><circle cx="10" cy="10" r="9" fill="#eb001b"/><circle cx="20" cy="10" r="9" fill="#f79e1b" fill-opacity=".9"/></svg></span>';
 const CARDS = VISA + MC;
@@ -276,11 +278,11 @@ function showOrder() {
       esc(x.set_info || x.name) + (x.validity ? " · " + esc(t("days", lg).replace("{n}", x.validity)) : "") + "</span><b>" + (isFree(x) ? esc(t("free", lg)) : esc(money(p, lg))) + "</b></label>"; }).join("");
   var pay = "";
   if (!free) {
-    pay = '<div class="nm">' + esc(t2(7, lg)) + '</div><div class="tb"><button data-p="bd" class="' + (bd ? "on" : "") + '">' + LG_B + LG_N + '</button><button data-p="bk" class="' + (bd ? "" : "on") + '"><span>🏦 ' + esc(px("bank", lg)) + '</span><span class="chs">' + CARDS + '</span><span class="ac">' + esc(px("all", lg)) + "</span></button></div>";
+    pay = '<div class="nm">' + esc(t2(7, lg)) + '</div><div class="tb"><button data-p="bd" class="' + (bd ? "on" : "") + '"><span class="lgw">' + LG_B + LG_N + '</span></button><button data-p="bk" class="' + (bd ? "" : "on") + '"><span>🏦 ' + esc(px("bank", lg)) + '</span><span class="chs">' + CARDS + '</span><span class="ac">' + esc(px("all", lg)) + "</span></button></div>";
     if (bd) {
-      pay += '<div class="pb"><div style="margin-bottom:6px">🇧🇩 ' + esc(px("only", lg)) + "</div>" + cr("bKash / Nagad", PAY_NUMBER.replace(/^(\d{5})(\d+)$/, "$1 $2"), PAY_NUMBER) + cr(esc(t2(1, lg)), "৳" + price, "") + "</div>";
+      pay += '<div class="pb"><div class="lgw" style="margin-bottom:8px">' + LG_B + LG_N + '</div><div style="margin-bottom:6px">🇧🇩 ' + esc(px("only", lg)) + "</div>" + cr("bKash / Nagad", PAY_NUMBER.replace(/^(\d{5})(\d+)$/, "$1 $2"), PAY_NUMBER) + cr(esc(t2(1, lg)), "৳" + price, "") + "</div>";
     } else {
-      pay += '<div class="pb"><div class="ubt">UCB Bank</div><div style="margin-bottom:8px">' + cardsFull(lg) + '</div><div class="inf"><b>🌍 ' + esc(px("all", lg)) + "</b>" + esc(INFO[lg] || INFO.en) + "</div>" +
+      pay += '<div class="pb">' + LG_U + '<div style="margin-bottom:8px">' + cardsFull(lg) + '</div><div class="inf"><b>🌍 ' + esc(px("all", lg)) + "</b>" + esc(INFO[lg] || INFO.en) + "</div>" +
         BANK.map(function(r, i){ return cr(esc(px("lab", lg)[i]), esc(r[1]), r[0] === "Account Number" ? r[1].replace(/ /g, "") : r[1], r[0] === "Account Number" ? " big" : ""); }).join("") +
         cr(esc(t2(1, lg)), esc(money(price, lg)) + (lg === "bn" ? "" : " (৳" + price + ")"), "") + "</div>";
     }
